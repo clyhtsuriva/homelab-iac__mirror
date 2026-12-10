@@ -4,6 +4,11 @@
     docker_repo: "{{ docker_repos[ansible_facts['distribution']] }}"
     docker_gpg_key_url: "{{ docker_gpg_keys[ansible_facts['distribution']] }}"
 
+- name: Remove legacy Docker repository
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/docker.list
+    state: absent
+
 - name: Install required dependencies
   ansible.builtin.apt:
     name: "{{ docker_dependencies }}"
@@ -22,11 +27,6 @@
     url: "{{ docker_gpg_key_url }}"
     dest: /etc/apt/keyrings/docker.asc
     mode: '0644'
-
-- name: Remove legacy Docker repository
-  ansible.builtin.file:
-    path: /etc/apt/sources.list.d/docker.list
-    state: absent
 
 - name: Add Docker repository
   ansible.builtin.deb822_repository:
@@ -47,7 +47,7 @@
     lock_timeout: 180
 
 - name: Ensure Docker service is started and enabled
-  ansible.builtin.systemd_service
+  ansible.builtin.systemd_service:
     name: docker
     state: started
     enabled: true
