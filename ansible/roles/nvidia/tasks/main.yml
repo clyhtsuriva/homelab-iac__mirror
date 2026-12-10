@@ -1,0 +1,8 @@
+---
+- name: Install NVIDIA GPU driver
+  ansible.builtin.include_tasks: install_driver.yml
+
+- name: Install NVIDIA Container Toolkit
+  ansible.builtin.include_tasks: install_container_toolkit.yml
+  when: nvidia_container_toolkit_enabled | bool
+...

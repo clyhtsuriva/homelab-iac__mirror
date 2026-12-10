@@ -1,0 +1,42 @@
+---
+- name: Validate supported operating system
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'Ubuntu'
+    fail_msg: "The NVIDIA role currently supports Ubuntu only."
+
+- name: Install NVIDIA driver dependencies
+  ansible.builtin.apt:
+    name: "{{ nvidia_driver_dependencies }}"
+    state: present
+    update_cache: true
+    lock_timeout: 180
+
+- name: Install NVIDIA driver
+  ansible.builtin.apt:
+    name: "{{ nvidia_driver_package }}"
+    state: present
+    lock_timeout: 180
+  register: nvidia_driver_install
+
+- name: Check whether reboot is required
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: nvidia_reboot_required
+
+- name: Reboot after driver installation
+  ansible.builtin.reboot:
+    reboot_timeout: 600
+  when:
+    - nvidia_driver_install.changed or nvidia_reboot_required.stat.exists
+
+- name: Validate NVIDIA driver
+  ansible.builtin.command:
+    cmd: nvidia-smi
+  register: nvidia_smi
+  changed_when: false
+
+- name: Display NVIDIA GPU information
+  ansible.builtin.debug:
+    var: nvidia_smi.stdout_lines
+...
