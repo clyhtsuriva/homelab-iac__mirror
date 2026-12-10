@@ -23,3 +23,6 @@ kubeconfig
 
 # Docker
 .env
+
+# OpenTofu saved plans
+*.plan
