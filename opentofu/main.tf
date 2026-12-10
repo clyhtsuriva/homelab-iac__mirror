@@ -24,7 +24,7 @@ resource "proxmox_virtual_environment_vm" "docker_server" {
   }
 
   memory {
-    dedicated = 4096
+    dedicated = 2048
   }
 
   disk {
@@ -128,13 +128,13 @@ resource "proxmox_virtual_environment_vm" "k3s_worker" {
   }
 
   cpu {
-    cores   = 4
+    cores   = 2
     sockets = 1
     type    = "host"
   }
 
   memory {
-    dedicated = 4096
+    dedicated = 2048
   }
 
   disk {
