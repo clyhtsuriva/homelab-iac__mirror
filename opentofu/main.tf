@@ -1,3 +1,7 @@
+# main.tf
+
+## Proxmox
+### Docker server
 resource "proxmox_virtual_environment_vm" "docker_server" {
   name        = "docker-server"
   description = "Debian server with docker installed."
@@ -52,7 +56,7 @@ resource "proxmox_virtual_environment_vm" "docker_server" {
 }
 
 
-# Master Node (Control Plane)
+### K8s Master Node (Control Plane)
 resource "proxmox_virtual_environment_vm" "k3s_master" {
   count     = 1
   name      = "k3s-master-${count.index}"
@@ -107,7 +111,7 @@ resource "proxmox_virtual_environment_vm" "k3s_master" {
   }
 }
 
-# Worker Nodes
+### K8s Worker Nodes
 resource "proxmox_virtual_environment_vm" "k3s_worker" {
   count     = 2
   name      = "k3s-worker-${count.index}"
