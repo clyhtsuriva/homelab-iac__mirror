@@ -1,0 +1,35 @@
+---
+- name: Ensure LLM stack directory exists
+  ansible.builtin.file:
+    path: "{{ llm_stack_directory }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Deploy LLM Docker Compose configuration
+  ansible.builtin.copy:
+    src: "{{ llm_compose_source }}"
+    dest: "{{ llm_stack_directory }}/compose.yml"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Validate LLM Docker Compose configuration
+  ansible.builtin.command:
+    cmd: docker compose config --quiet
+    chdir: "{{ llm_stack_directory }}"
+  changed_when: false
+
+- name: Deploy LLM stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ llm_stack_directory }}"
+    state: present
+    pull: missing
+    remove_orphans: true
+
+- name: Provision Ollama models
+  ansible.builtin.include_tasks: models.yml
+  tags:
+    - models
+...

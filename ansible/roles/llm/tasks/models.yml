@@ -1,0 +1,39 @@
+---
+- name: Wait for Ollama to be available
+  ansible.builtin.command:
+    cmd: docker exec ollama ollama list
+  register: llm_ollama_ready
+  changed_when: false
+  retries: 20
+  delay: 3
+  until: llm_ollama_ready.rc == 0
+
+- name: List installed Ollama models
+  ansible.builtin.command:
+    cmd: docker exec ollama ollama list
+  register: llm_installed_models
+  changed_when: false
+
+- name: Download missing base models
+  ansible.builtin.command:
+    cmd: "docker exec ollama ollama pull {{ item.base }}"
+  loop: "{{ llm_models }}"
+  loop_control:
+    label: "{{ item.base }}"
+  when: item.base not in
+        (llm_installed_models.stdout_lines |
+        map('split') | map('first') | list)
+
+- name: Create missing model variants
+  ansible.builtin.command:
+    cmd: "docker exec -i ollama ollama create {{ item.name }} -f /dev/stdin"
+    stdin: |
+      FROM {{ item.base }}
+      PARAMETER num_ctx {{ item.context }}
+  loop: "{{ llm_models }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.name not in
+        (llm_installed_models.stdout_lines |
+        map('split') | map('first') | list)
+...

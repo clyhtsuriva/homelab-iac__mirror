@@ -1,0 +1,14 @@
+---
+- name: Configure GPU-accelerated LLM server
+  hosts: tag_llm
+  become: true
+
+  roles:
+    - role: docker
+
+    - role: nvidia
+      vars:
+        nvidia_container_toolkit_enabled: true
+
+    - role: llm
+...
