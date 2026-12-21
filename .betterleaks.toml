@@ -1,0 +1,33 @@
+title = "Homelab IaC secret scanning"
+
+# Exclude generated provider files and git internals
+# from filesystem scans.
+# Git history is scanned separately.
+prefilter = '''
+matchesAny(attributes["path"], [
+    `(^|/)opentofu/\.terraform(/|$)`,
+    `(^|/)\.git(/|$)`
+])
+'''
+
+# Previously reviewed historical findings.
+filter = '''
+(
+    finding["rule_id"] == "hashicorp-tf-password" &&
+    attributes["git.blob_sha"] in [
+        "1bdae1c2eab53ffdaf33e9fe0a16b3a146a80ab8",
+        "f077f3bc0d31956a3bfd27380393cf664108c167",
+        "902105bf72f5b7e9eee61aab6e5024ffb633bfb2",
+        "5ba2019e1221e681e8d77d305b7fea358660282c"
+    ]
+)
+||
+(
+    finding["rule_id"] == "generic-password" &&
+    attributes["git.blob_sha"] ==
+        "81a35461efcb02825c6d76b11a511216268aa85b"
+)
+'''
+
+[extend]
+useDefault = true
